@@ -14,24 +14,27 @@ use Illuminate\Support\Facades\Route;
 Route::post('/auth/register', [AuthController::class, 'register']);
 Route::post('/auth/login', [AuthController::class, 'login']);
 
+// Public read-only browsing (no login needed)
+Route::get('/services', [ServiceController::class, 'index']);
+Route::get('/services/{id}', [ServiceController::class, 'show']);
+Route::get('/stylists', [StylistController::class, 'index']);
+Route::get('/stylists/{id}', [StylistController::class, 'show']);
+Route::get('/stylists/{id}/working-hours', [StylistController::class, 'workingHours']);
+Route::get('/availability', [AvailabilityController::class, 'index']);
+
 // Protected Routes (Sanctum + Active User)
 Route::middleware(['auth:sanctum', 'active'])->group(function () {
     Route::post('/auth/logout', [AuthController::class, 'logout']);
     Route::get('/auth/me', [AuthController::class, 'me']);
 
-    // Services
-    Route::get('/services', [ServiceController::class, 'index']);
-    Route::get('/services/{id}', [ServiceController::class, 'show']);
+    // Services (admin only)
     Route::middleware('role:admin')->group(function () {
         Route::post('/services', [ServiceController::class, 'store']);
         Route::put('/services/{id}', [ServiceController::class, 'update']);
         Route::delete('/services/{id}', [ServiceController::class, 'destroy']);
     });
 
-    // Stylists & Working Hours
-    Route::get('/stylists', [StylistController::class, 'index']);
-    Route::get('/stylists/{id}', [StylistController::class, 'show']);
-    Route::get('/stylists/{id}/working-hours', [StylistController::class, 'workingHours']);
+    // Stylists & Working Hours (admin only)
     Route::middleware('role:admin')->group(function () {
         Route::post('/stylists', [StylistController::class, 'store']);
         Route::put('/stylists/{id}', [StylistController::class, 'update']);
@@ -50,9 +53,6 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
         Route::put('/customers/{id}', [CustomerController::class, 'update']);
     });
     Route::middleware('role:admin')->delete('/customers/{id}', [CustomerController::class, 'destroy']);
-
-    // Availability
-    Route::get('/availability', [AvailabilityController::class, 'index']);
 
     // Appointments
     Route::get('/appointments', [AppointmentController::class, 'index']);

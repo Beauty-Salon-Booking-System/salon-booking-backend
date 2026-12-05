@@ -13,11 +13,17 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
         $middleware->alias([
-        'role' => \App\Http\Middleware\RoleMiddleware::class,
-        'active' => \App\Http\Middleware\EnsureUserIsActive::class,
+            'role' => \App\Http\Middleware\RoleMiddleware::class,
+            'active' => \App\Http\Middleware\EnsureUserIsActive::class,
         ]);
+
+        // API មិនមាន route ឈ្មោះ "login" ដូច្នេះមិនត្រូវ redirect guest ទេ (បើមិនដូច្នេះបាន 500)
+        $middleware->redirectGuestsTo(
+            fn (Request $request) => $request->is('api/*') || $request->expectsJson()
+                ? null
+                : route('login')
+        );
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

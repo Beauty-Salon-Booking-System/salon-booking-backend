@@ -12,7 +12,9 @@ class ServiceController extends Controller
     {
         $query = Service::query();
 
-        if ($request->user()->role === 'admin' && $request->has('is_active')) {
+        $user = $request->user('sanctum'); // null បើជាអ្នកមើលមិនទាន់ login
+
+        if ($user && $user->role === 'admin' && $request->has('is_active')) {
             $query->where('is_active', filter_var($request->is_active, FILTER_VALIDATE_BOOLEAN));
         } else {
             $query->where('is_active', true);
@@ -35,10 +37,14 @@ class ServiceController extends Controller
         ]);
     }
 
-    public function show($id)
+    public function show(Request $request, $id)
     {
         $service = Service::find($id);
-        if (!$service) {
+
+        $user = $request->user('sanctum');
+        $isAdmin = $user && $user->role === 'admin';
+
+        if (! $service || (! $service->is_active && ! $isAdmin)) {
             return response()->json(['message' => 'Service not found.'], 404);
         }
 
