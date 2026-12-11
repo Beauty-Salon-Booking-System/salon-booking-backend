@@ -7,12 +7,22 @@ use App\Http\Controllers\Api\CustomerController;
 use App\Http\Controllers\Api\PaymentController;
 use App\Http\Controllers\Api\ReportController;
 use App\Http\Controllers\Api\ServiceController;
+use App\Http\Controllers\Api\SocialAuthController;
 use App\Http\Controllers\Api\StylistController;
 use Illuminate\Support\Facades\Route;
 
 // Public Authentication
 Route::post('/auth/register', [AuthController::class, 'register']);
 Route::post('/auth/login', [AuthController::class, 'login']);
+
+
+Route::post('/auth/social/complete', [SocialAuthController::class, 'complete']);
+
+// Login with Google and Facebook
+Route::get('/auth/{provider}/redirect', [SocialAuthController::class, 'redirect'])
+    ->whereIn('provider', ['google', 'facebook']);
+Route::get('/auth/{provider}/callback', [SocialAuthController::class, 'callback'])
+    ->whereIn('provider', ['google', 'facebook']);
 
 // Public read-only browsing (no login needed)
 Route::get('/services', [ServiceController::class, 'index']);
