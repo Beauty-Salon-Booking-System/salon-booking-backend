@@ -1,0 +1,77 @@
+[1mdiff --git a/.env.example b/.env.example[m
+[1mindex 40bb13b..6fa8165 100644[m
+[1m--- a/.env.example[m
+[1m+++ b/.env.example[m
+[36m@@ -63,3 +63,16 @@[m [mAWS_BUCKET=[m
+ AWS_USE_PATH_STYLE_ENDPOINT=false[m
+ [m
+ VITE_APP_NAME="${APP_NAME}"[m
+[32m+[m
+[32m+[m[32mFRONTEND_URL=[m
+[32m+[m
+[32m+[m[32mGOOGLE_CLIENT_ID=[m
+[32m+[m[32mGOOGLE_CLIENT_SECRET=[m
+[32m+[m[32mGOOGLE_REDIRECT_URI=[m
+[32m+[m
+[32m+[m[32mFACEBOOK_CLIENT_ID=[m
+[32m+[m[32mFACEBOOK_CLIENT_SECRET=[m
+[32m+[m[32mFACEBOOK_REDIRECT_URI=[m
+[32m+[m
+[32m+[m[32mDB_URL=[m
+[32m+[m[32mRUN_SEED=[m
+[1mdiff --git a/.gitattributes b/.gitattributes[m
+[1mindex fcb21d3..162e3fb 100644[m
+[1m--- a/.gitattributes[m
+[1m+++ b/.gitattributes[m
+[36m@@ -1,4 +1,5 @@[m
+ * text=auto eol=lf[m
+[32m+[m[32m*.sh text eol=lf[m
+ [m
+ *.blade.php diff=html[m
+ *.css diff=css[m
+[1mdiff --git a/README.md b/README.md[m
+[1mindex 5ad1377..a5fdf6a 100644[m
+[1m--- a/README.md[m
+[1m+++ b/README.md[m
+[36m@@ -56,3 +56,28 @@[m [m## Security Vulnerabilities[m
+ ## License[m
+ [m
+ The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).[m
+[32m+[m
+[32m+[m[32m## Deploy to Render[m
+[32m+[m
+[32m+[m[32mThis repo includes a `Dockerfile` and `render.yaml` (Blueprint) for Render.[m
+[32m+[m
+[32m+[m[32mRequired env vars (set in Render dashboard; names only, no values committed):[m
+[32m+[m[32m- `APP_KEY` (generate with `php artisan key:generate --show`)[m
+[32m+[m[32m- `APP_URL` (e.g. `https://<service>.onrender.com`)[m
+[32m+[m[32m- `FRONTEND_URL` (your frontend origin)[m
+[32m+[m[32m- `DB_URL` (provided automatically when using the Blueprint/database binding)[m
+[32m+[m[32m- `GOOGLE_CLIENT_ID`[m
+[32m+[m[32m- `GOOGLE_CLIENT_SECRET`[m
+[32m+[m[32m- `GOOGLE_REDIRECT_URI`[m
+[32m+[m[32m- `FACEBOOK_CLIENT_ID`[m
+[32m+[m[32m- `FACEBOOK_CLIENT_SECRET`[m
+[32m+[m[32m- `FACEBOOK_REDIRECT_URI`[m
+[32m+[m[32m- `RUN_SEED` (`true` only on the first deploy if you want seed data)[m
+[32m+[m
+[32m+[m[32mProduction OAuth redirect URI format:[m
+[32m+[m[32m- Google: `https://<service>.onrender.com/api/auth/google/callback`[m
+[32m+[m[32m- Facebook: `https://<service>.onrender.com/api/auth/facebook/callback`[m
+[32m+[m
+[32m+[m[32mNotes:[m
+[32m+[m[32m- Render sets `PORT` automatically; the container listens on it.[m
+[32m+[m[32m- The start script runs `php artisan migrate --force` on boot and seeds only when `RUN_SEED=true`.[m
+[1mdiff --git a/bootstrap/app.php b/bootstrap/app.php[m
+[1mindex 1250f38..93c0339 100644[m
+[1m--- a/bootstrap/app.php[m
+[1m+++ b/bootstrap/app.php[m
+[36m@@ -13,6 +13,8 @@[m
+         health: '/up',[m
+     )[m
+     ->withMiddleware(function (Middleware $middleware): void {[m
+[32m+[m[32m        $middleware->trustProxies(at: '*');[m
+[32m+[m
+         $middleware->alias([[m
+             'role' => \App\Http\Middleware\RoleMiddleware::class,[m
+             'active' => \App\Http\Middleware\EnsureUserIsActive::class,[m
