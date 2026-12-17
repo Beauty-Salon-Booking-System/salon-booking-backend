@@ -56,3 +56,28 @@ If you discover a security vulnerability within Laravel, please send an e-mail t
 ## License
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+
+## Deploy to Render
+
+This repo includes a `Dockerfile` and `render.yaml` (Blueprint) for Render.
+
+Required env vars (set in Render dashboard; names only, no values committed):
+- `APP_KEY` (generate with `php artisan key:generate --show`)
+- `APP_URL` (e.g. `https://<service>.onrender.com`)
+- `FRONTEND_URL` (your frontend origin)
+- `DB_URL` (provided automatically when using the Blueprint/database binding)
+- `GOOGLE_CLIENT_ID`
+- `GOOGLE_CLIENT_SECRET`
+- `GOOGLE_REDIRECT_URI`
+- `FACEBOOK_CLIENT_ID`
+- `FACEBOOK_CLIENT_SECRET`
+- `FACEBOOK_REDIRECT_URI`
+- `RUN_SEED` (`true` only on the first deploy if you want seed data)
+
+Production OAuth redirect URI format:
+- Google: `https://<service>.onrender.com/api/auth/google/callback`
+- Facebook: `https://<service>.onrender.com/api/auth/facebook/callback`
+
+Notes:
+- Render sets `PORT` automatically; the container listens on it.
+- The start script runs `php artisan migrate --force` on boot and seeds only when `RUN_SEED=true`.
